@@ -12,13 +12,32 @@ Implement a small GPT language model based on a decoder-only Transformer. Proble
 
 ## Results
 
-Complete this table after training the baseline model (Problem 2). Include the same table in your report.
+Baseline results on the official TinyStories BPE-512 dataset (Problem 2), trained on an NVIDIA GeForce RTX 2080 Ti GPU (POSTECH CSE cluster) using the default `configs/small.json` settings (batch size 16, 5,000 steps; best checkpoint selected at step 5,000):
 
 | Model | Validation PPL ↓ | Test PPL ↓ | Parameters |
 | :--- | ---: | ---: | ---: |
-| Baseline (Problem 2) | [TODO] | [TODO] | [TODO] |
+| Baseline (Problem 2) | 8.2168 | 8.0718 | 4,902,400 |
 
-**Report:** [Final report PDF](report/final_report.pdf) (create the `report/` directory yourself).
+- **Validation split:** NLL = `2.1062`, PPL = `8.2168`, bits/byte = `1.3041` (112,493 evaluated tokens; step 5,000)
+- **Test split:** NLL = `2.0884`, PPL = `8.0718`, bits/byte = `1.2888` (112,083 evaluated tokens; step 5,000)
+
+**Commands used for training, evaluation, and text generation:**
+
+```bash
+# CSE cluster GPU allocation
+srun -p 2080ti --gres=gpu:1 --cpus-per-task=4 --mem=16G --pty bash
+
+# Unit tests
+python -m unittest discover -s tests -v
+
+# Training, evaluation, and sampling (Problem 2)
+python train.py --out runs/baseline --device auto
+python evaluate.py --checkpoint runs/baseline/best.pt --split val
+python evaluate.py --checkpoint runs/baseline/best.pt --split test
+python sample.py --checkpoint runs/baseline/best.pt --prompt "Once upon a time"
+```
+
+**Report:** [Final report PDF](report/final_report.pdf)
 
 **Best checkpoint:** [best.pt](runs/baseline/best.pt)
 
@@ -131,12 +150,7 @@ python evaluate.py --module model_refined --checkpoint runs/refinement/best.pt -
 
 Keep the optional model within 5M parameters and use the same dataset and evaluation procedure, including the fixed BPE tokenizer with vocabulary size 512 and context length 128. If you attempt Problem 3, briefly explain each method you tried, why you chose it, and what the results show. Compare measured validation PPL and parameter counts with the baseline model (Problem 2), and cite any resources used. Optional results do not replace the required result table.
 
-| Method / change (optional) | Validation PPL ↓ | Parameters |
-| :--- | ---: | ---: |
-| Baseline (Problem 2) | [TODO] | [TODO] |
-| Your experiment | [TODO] | [TODO] |
-
-Add rows as needed if you attempt this problem; otherwise, you may omit this table. Make a separate, meaningful commit for each improvement or experiment, and push your changes to GitHub as you work.
+*(Not attempted; this submission covers the required Problems 1 and 2.)*
 
 **Evaluation:** Up to 20 additional points will be awarded based on a qualitative assessment of your work, considering the improvement in validation PPL, the variety and depth of the methods attempted, the quality of implementation, and the explanation and analysis of results. A lower PPL alone does not guarantee full credit. Meaningful attempts that do not improve PPL will also be considered.
 
